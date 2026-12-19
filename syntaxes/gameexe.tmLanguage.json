@@ -1,0 +1,48 @@
+{
+  "scopeName": "source.siglus-gameexe",
+  "name": "Siglus Gameexe",
+  "patterns": [
+    { "include": "#comments" },
+    {
+      "name": "meta.setting.key.siglus-gameexe",
+      "begin": "(#)[ \\t]*([A-Za-z_][A-Za-z_0-9]*)",
+      "beginCaptures": {
+        "1": { "name": "keyword.control.directive.siglus-gameexe" },
+        "2": { "name": "entity.name.tag.siglus-gameexe" }
+      },
+      "end": "(=)|$",
+      "endCaptures": {
+        "1": { "name": "keyword.operator.assignment.siglus-gameexe" }
+      },
+      "patterns": [
+        { "include": "#comments" },
+        { "name": "punctuation.accessor.siglus-gameexe", "match": "\\." },
+        { "name": "variable.other.property.siglus-gameexe", "match": "[A-Za-z_][A-Za-z_0-9]*" },
+        { "name": "constant.numeric.index.siglus-gameexe", "match": "[0-9]+" },
+        { "name": "keyword.operator.range.siglus-gameexe", "match": "-" }
+      ]
+    },
+    {
+      "name": "string.quoted.double.siglus-gameexe",
+      "begin": "\"",
+      "end": "\"|$",
+      "patterns": [
+        { "name": "constant.character.escape.siglus-gameexe", "match": "\\\\[\"\\\\]" },
+        { "name": "invalid.illegal.escape.siglus-gameexe", "match": "\\\\(?:.|$)" }
+      ]
+    },
+    { "name": "constant.numeric.integer.siglus-gameexe", "match": "[+-]?[0-9]+" },
+    { "name": "punctuation.separator.comma.siglus-gameexe", "match": "," },
+    { "name": "punctuation.section.group.begin.siglus-gameexe", "match": "\\(" },
+    { "name": "punctuation.section.group.end.siglus-gameexe", "match": "\\)" }
+  ],
+  "repository": {
+    "comments": {
+      "patterns": [
+        { "name": "comment.line.double-slash.siglus-gameexe", "match": "//.*$" },
+        { "name": "comment.line.semicolon.siglus-gameexe", "match": ";.*$" },
+        { "name": "comment.block.siglus-gameexe", "begin": "/\\*", "end": "\\*/" }
+      ]
+    }
+  }
+}

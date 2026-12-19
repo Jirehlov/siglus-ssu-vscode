@@ -14,7 +14,7 @@ export function parseConstProfileCatalog(validationOutput: string, helpOutput: s
 	}
 	const profiles = [...new Set(values.map(Number))].sort((left, right) => left - right);
 	const optionHelp = helpOutput.split(/\r?\n/).find((line) => /^\s*--const-profile(?:\s|$)/.test(line));
-	const defaultMatch = optionHelp?.match(/\bdefault\s*:\s*(\d+)\b/i);
+	const defaultMatch = optionHelp?.match(/\bdefault\s+is\s+(\d+)\b/i);
 	const defaultProfile = defaultMatch ? Number(defaultMatch[1]) : undefined;
 	return {
 		profiles,
@@ -22,11 +22,10 @@ export function parseConstProfileCatalog(validationOutput: string, helpOutput: s
 	};
 }
 
-/** Explicit settings override legacy arguments; otherwise retain the CLI's last-value behavior. */
 export function resolveConstProfile(
 	configuredProfile: unknown,
 	extraArgs: readonly string[],
-): { profile: number | undefined; serverExtraArgs: string[] } {
+): { profile: number | string | undefined; serverExtraArgs: string[] } {
 	const serverExtraArgs: string[] = [];
 	let legacyProfile: string | undefined;
 	for (let index = 0; index < extraArgs.length; index += 1) {
@@ -37,10 +36,11 @@ export function resolveConstProfile(
 		}
 		if (arg === '--const-profile') {
 			const next = extraArgs[index + 1];
-			legacyProfile = next ?? '';
-			// Keep unrelated flags when an explicit setting repairs an incomplete legacy option.
 			if (next !== undefined && !next.startsWith('--')) {
+				legacyProfile = next;
 				index += 1;
+			} else {
+				legacyProfile = '';
 			}
 		} else if (arg.startsWith('--const-profile=')) {
 			legacyProfile = arg.slice('--const-profile='.length);
@@ -48,13 +48,16 @@ export function resolveConstProfile(
 			serverExtraArgs.push(arg);
 		}
 	}
-	const value = configuredProfile ?? legacyProfile?.trim();
-	if (value === undefined) {
-		return { profile: undefined, serverExtraArgs };
+	if (configuredProfile !== undefined && configuredProfile !== null) {
+		if (!isProfileNumber(configuredProfile)) {
+			throw new Error('Const profile must be a non-negative integer. Use SiglusSS: Select Const Profile to choose one.');
+		}
+		return { profile: configuredProfile, serverExtraArgs };
 	}
-	const profile = typeof value === 'string' && value.length > 0 ? Number(value) : value;
-	if (!isProfileNumber(profile)) {
-		throw new Error('Const profile must be a non-negative integer. Use SiglusSS: Select Const Profile to choose one.');
+	if (legacyProfile === '') {
+		throw new Error('--const-profile requires a value. Use SiglusSS: Select Const Profile to choose one.');
 	}
+	const profile = legacyProfile !== undefined && /^(?:0|[1-9][0-9]*)$/.test(legacyProfile)
+		? Number(legacyProfile) : legacyProfile;
 	return { profile, serverExtraArgs };
 }

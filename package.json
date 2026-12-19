@@ -2,7 +2,7 @@
   "name": "siglus-ssu-vscode",
   "displayName": "SiglusSS Support",
   "description": "VS Code support for SiglusSceneScript via siglus-ssu.",
-  "version": "0.0.17",
+  "version": "0.0.18",
   "publisher": "Jirehlov",
   "license": "MIT",
   "repository": {
@@ -22,6 +22,7 @@
     "node_modules",
     "syntaxes",
     "language-configuration.json",
+    "gameexe-language-configuration.json",
     "README.md",
     "LICENSE",
     "package.json"
@@ -56,6 +57,12 @@
           ".inc"
         ],
         "configuration": "./language-configuration.json"
+      },
+      {
+        "id": "siglus-gameexe",
+        "aliases": ["Siglus Gameexe", "Gameexe.ini"],
+        "filenames": ["Gameexe.ini"],
+        "configuration": "./gameexe-language-configuration.json"
       }
     ],
     "grammars": [
@@ -63,6 +70,11 @@
         "language": "siglusss",
         "scopeName": "source.siglusss",
         "path": "./syntaxes/siglusss.tmLanguage.json"
+      },
+      {
+        "language": "siglus-gameexe",
+        "scopeName": "source.siglus-gameexe",
+        "path": "./syntaxes/gameexe.tmLanguage.json"
       }
     ],
     "semanticTokenTypes": [
@@ -232,6 +244,10 @@
         "files.encoding": "shiftjis",
         "files.autoGuessEncoding": true
       },
+      "[siglus-gameexe]": {
+        "files.encoding": "shiftjis",
+        "files.autoGuessEncoding": true
+      },
       "editor.semanticTokenColorCustomizations": {
         "enabled": true,
         "rules": {
@@ -303,12 +319,12 @@
           "type": "string",
           "default": "",
           "scope": "window",
-          "markdownDescription": "Selected path to the game's `read.sav`, used while `siglusSS.readFlagsMode` is enabled. Requires a `siglus-ssu` build with read-flag support. Click the **Read Flags** status item and choose **Select Read Save...** to select or replace a file without toggling the mode or moving the cursor. Supports the same path variables as `siglusSS.siglusSsuPath`; relative paths use the workspace directory. Changes restart the server only while read flags mode is enabled. An empty path uses `--read-sav` from `siglusSS.serverExtraArgs` when the mode is enabled."
+          "markdownDescription": "Selected path to the game's `read.sav`, used while `siglusSS.readFlagsMode` is enabled. Requires a `siglus-ssu` build with read-flag support. Click the **Read Flags** status item and choose **Select Read Save...** to select or replace a file without toggling the mode or moving the cursor. Supports the same path variables as `siglusSS.siglusSsuPath`; relative paths and workspace variables use the first workspace folder, regardless of the active editor. Changes restart the server only while read flags mode is enabled. An empty path uses `--read-sav` from `siglusSS.serverExtraArgs` when the mode is enabled."
         },
         "siglusSS.siglusSsuPath": {
           "type": "string",
           "default": "siglus-ssu",
-          "markdownDescription": "Either the path to the `siglus-ssu` executable, or the root directory of a `uv` project that should run `uv run siglus-ssu`. Leave it as `siglus-ssu` to use the command installed into PATH, such as a pip-installed command."
+          "markdownDescription": "Either the path to the `siglus-ssu` executable, or the root directory of a `uv` project that should run `uv run siglus-ssu`. Relative paths and workspace variables use the first workspace folder. Leave it as `siglus-ssu` to use the command installed into PATH, such as a pip-installed command."
         },
         "siglusSS.serverExtraArgs": {
           "type": "array",
@@ -321,7 +337,7 @@
         "siglusSS.autoUpdateSiglusSsu": {
           "type": "boolean",
           "default": true,
-          "markdownDescription": "Automatically check PyPI for `siglus-ssu` updates after the language server starts. When an update is available, the extension prompts before installing it."
+          "markdownDescription": "Automatically check PyPI for `siglus-ssu` updates after the language server starts. When an update is available, the extension prompts before installing it and verifies that the Python environment matches the configured command and version."
         },
         "siglusSS.constProfile": {
           "type": [
